@@ -1,0 +1,83 @@
+{
+  "products": [
+    {
+      "id": 1001,
+      "title": "Skianzug, rot, Ellesse, S/M",
+      "handle": "skianzug-rot-ellesse-s-m",
+      "body_html": "<p>Original 80er Skianzug.</p><ul><li>Marke: Ellesse •</li><li>Grösse: S/M</li></ul>",
+      "vendor": "Zuerich Vintage",
+      "product_type": "Overall",
+      "published_at": "2026-12-08T10:00:00+01:00",
+      "created_at": "2026-12-08T09:00:00+01:00",
+      "tags": ["80s", "Skianzug", "Women"],
+      "options": [{"name": "Title", "position": 1}],
+      "variants": [{"id": 1, "available": true, "price": "149.00", "compare_at_price": null, "option1": "Default Title"}],
+      "images": [{"src": "https://cdn.shopify.com/s/files/1/0000/0001/files/ellesse.jpg?v=1"}]
+    },
+    {
+      "id": 1002,
+      "title": "Skianzug, schwarz-orange, Colmar, L (Men)",
+      "handle": "skianzug-schwarz-orange-colmar-l-men",
+      "body_html": "Marke: Colmar • 90er",
+      "vendor": "Zuerich Vintage",
+      "product_type": "Overall",
+      "published_at": "2026-11-20T10:00:00+01:00",
+      "tags": ["90s", "Men"],
+      "options": [{"name": "Title", "position": 1}],
+      "variants": [{"id": 2, "available": true, "price": "149.00", "compare_at_price": "199.00", "option1": "Default Title"}],
+      "images": []
+    },
+    {
+      "id": 1003,
+      "title": "Skianzug, gelb, Fila, M",
+      "handle": "skianzug-gelb-fila-m",
+      "body_html": "Marke: Fila",
+      "vendor": "Zuerich Vintage",
+      "product_type": "Overall",
+      "published_at": "2026-11-01T10:00:00+01:00",
+      "tags": ["80s"],
+      "options": [{"name": "Title", "position": 1}],
+      "variants": [{"id": 3, "available": false, "price": "149.00", "option1": "Default Title"}],
+      "images": []
+    },
+    {
+      "id": 1004,
+      "title": "T-Shirt, weiss, Basic, M",
+      "handle": "t-shirt-weiss-basic-m",
+      "body_html": "Marke: keine",
+      "vendor": "Zuerich Vintage",
+      "product_type": "Shirt",
+      "published_at": "2026-12-01T10:00:00+01:00",
+      "tags": ["90s"],
+      "options": [{"name": "Title", "position": 1}],
+      "variants": [{"id": 4, "available": true, "price": "24.00", "option1": "Default Title"}],
+      "images": []
+    },
+    {
+      "id": 1005,
+      "title": "Wandbehang, Makramee, Kunstpelz-Optik",
+      "handle": "wandbehang-makramee",
+      "body_html": "70er",
+      "vendor": "Zuerich Vintage",
+      "product_type": "Deko",
+      "published_at": "2026-12-01T10:00:00+01:00",
+      "tags": ["70s"],
+      "options": [{"name": "Title", "position": 1}],
+      "variants": [{"id": 5, "available": true, "price": "39.00", "option1": "Default Title"}],
+      "images": []
+    },
+    {
+      "id": 1006,
+      "title": "Kleid, Langarm, fuchsia, M",
+      "handle": "kleid-langarm-fuchsia-m",
+      "body_html": "Marke: keine",
+      "vendor": "Zuerich Vintage",
+      "product_type": "Kleid",
+      "published_at": "2026-12-01T10:00:00+01:00",
+      "tags": ["Women"],
+      "options": [{"name": "Title", "position": 1}],
+      "variants": [{"id": 6, "available": true, "price": "49.00", "option1": "Default Title"}],
+      "images": []
+    }
+  ]
+}

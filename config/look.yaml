@@ -1,0 +1,594 @@
+# ---------------------------------------------------------------------------
+# Che cosa vuol dire "stile cinepanettone" per il radar.
+#
+# Ogni capo riceve un punteggio da 0 a 100, somma di quattro contributi:
+#
+#   look     quanto somiglia a uno dei look qui sotto        (tetto 50)
+#   epoca    anni '80, vintage, retro                        (tetto 20)
+#   marche   le marche simbolo di Cortina e dei paninari     (tetto 15)
+#   colori   fluo, fucsia, turchese, metallizzato, leopardo  (tetto 12)
+#
+# più le penalità (estate, costumi da bagno...). Un capo che non raggiunge
+# nessun look non entra, anche se è anni '80: il radar cerca uno stile preciso,
+# non tutto il vintage.
+#
+# Come si scrive un termine (maiuscole, accenti e trattini non contano:
+# "Après-Ski" e "apres ski" sono la stessa cosa):
+#
+#   pelliccia     solo la parola intera
+#   norweger*     parole che iniziano così   (Norwegerpullover)
+#   *pelz*        parole che lo contengono   (Pelzmantel, Kunstpelz, Fuchspelzkragen)
+#   russenm*tze   * vale qualsiasi lettera, anche nessuna (Russenmütze, Russenmuetze)
+#
+# Le parole cercano nel titolo, nella marca, nel tipo di prodotto e nelle
+# etichette del negozio. La descrizione serve solo per riconoscere l'epoca.
+# Dopo una modifica: `python -m cinepanettone update` (o il giro automatico).
+# ---------------------------------------------------------------------------
+
+soglie:
+  min_look: 12      # punti di look necessari per essere assegnati a un look
+  min_score: 35     # sotto questo punteggio il capo non entra in vetrina
+  doc: 70           # "Cortina doc"
+  ci_sta: 50        # "Ci sta"; sotto resta "Da valutare"
+
+tetti:
+  look: 50
+  epoca: 20
+  marche: 15
+  colori: 12
+
+look:
+  - id: pellicce
+    nome: Pellicce e montoni
+    colore: "#c98a4b"
+    descrizione: >-
+      La signora in pelliccia sul corso di Cortina: visone, volpe, ecopelliccia,
+      montone rovesciato e colbacco.
+    termini:
+      - {t: "*pelz*", p: 30}
+      - {t: "*nerz*", p: 30}
+      - {t: pelliccia, p: 30}
+      - {t: pellicciotto, p: 30}
+      - {t: ecopelliccia, p: 30}
+      - {t: fourrure, p: 30}
+      - {t: faux fur, p: 30}
+      - {t: fake fur, p: 30}
+      - {t: fur, p: 25}
+      - {t: mink, p: 28}
+      - {t: vison, p: 28}
+      - {t: visone, p: 28}
+      - {t: persianer, p: 25}
+      - {t: astrakan, p: 25}
+      - {t: astrakhan, p: 25}
+      - {t: "*lammfell*", p: 25}
+      - {t: "*schaffell*", p: 25}
+      # "*fell", non "*fell*": il modello Moncler "Fellberg" non è una pelliccia.
+      - {t: "*fell", p: 18}
+      - {t: "*fellmantel*", p: 25}
+      - {t: "*felljacke*", p: 25}
+      - {t: "*fellweste*", p: 20}
+      - {t: "*fellkragen*", p: 18}
+      - {t: shearling, p: 22}
+      - {t: mouton, p: 22}
+      - {t: montone, p: 22}
+      # Non "fuchs*": si aggancerebbe a "fuchsia".
+      - {t: "fuchskragen*", p: 20}
+      - {t: "fuchsjacke*", p: 25}
+      - {t: "fuchsmantel*", p: 25}
+      - {t: fox fur, p: 30}
+      - {t: renard, p: 20}
+      - {t: volpe, p: 20}
+      - {t: "teddy*", p: 10}
+      - {t: colbacco, p: 25}
+      - {t: chapka, p: 20}
+      - {t: uschanka, p: 20}
+      - {t: ushanka, p: 20}
+      - {t: "russenm*tze", p: 20}
+      - {t: fendi, p: 6}
+    ricerche:
+      - Pelzmantel vintage
+      - Nerzmantel
+      - Fuchspelz Jacke
+      - Lammfelljacke
+      - Kunstpelz Mantel
+      - Pelzmütze
+      - manteau fourrure
+      - pelliccia visone
+
+  - id: sci
+    nome: Tuta da sci anni '80
+    colore: "#ff3ea5"
+    descrizione: >-
+      Tutine intere, colori fluo e cintura in vita: la discesa in stile '83,
+      possibilmente Colmar, Ellesse, Fila o Bogner.
+    termini:
+      - {t: "*skianzug*", p: 35}
+      - {t: "skioverall*", p: 35}
+      - {t: ski overall, p: 35}
+      - {t: ski suit, p: 35}
+      - {t: "schneeanzug*", p: 30}
+      - {t: snowsuit, p: 30}
+      - {t: snow suit, p: 30}
+      - {t: combinaison de ski, p: 35}
+      - {t: combinaison ski, p: 35}
+      - {t: tuta da sci, p: 35}
+      - {t: "*skijacke*", p: 25}
+      - {t: ski jacket, p: 25}
+      - {t: veste de ski, p: 25}
+      - {t: giacca da sci, p: 25}
+      - {t: "*skihose*", p: 18}
+      - {t: ski pants, p: 18}
+      - {t: skibekleidung, p: 20}
+      - {t: ski, p: 14}
+      - {t: skipullover, p: 12}
+      - {t: einteiler, p: 10}
+      - {t: overall, p: 6}
+      - {t: jumpsuit, p: 4}
+      - {t: colmar, p: 12}
+      - {t: ellesse, p: 12}
+      - {t: fila, p: 8}
+      - {t: sergio tacchini, p: 10}
+      - {t: bogner, p: 12}
+      - {t: jet set, p: 15}
+      - {t: jetset, p: 15}
+      - {t: descente, p: 10}
+      - {t: phenix, p: 10}
+      - {t: killy, p: 12}
+      - {t: nevica, p: 10}
+      - {t: fusalp, p: 10}
+      - {t: kaelin, p: 10}
+      - {t: luhta, p: 8}
+      - {t: kneissl, p: 8}
+      - {t: rossignol, p: 8}
+      - {t: sportalm, p: 8}
+      - {t: toni sailer, p: 8}
+      - {t: perfect moment, p: 10}
+      - {t: goldbergh, p: 8}
+    ricerche:
+      - Skianzug 80er
+      - Skianzug vintage
+      - Ellesse Skianzug
+      - Colmar vintage
+      - Fila Skijacke
+      - Bogner vintage
+      - Jet Set St. Moritz
+      - combinaison ski vintage
+      - tuta da sci anni 80
+
+  - id: doposci
+    nome: Moon Boot e doposci
+    colore: "#4fc3f7"
+    descrizione: >-
+      Il doposci gonfio da passeggio in centro: Moon Boot prima di tutto, poi
+      stivali da neve e stivaletti col pelo.
+    termini:
+      - {t: moon boot, p: 40}
+      - {t: "moonboot*", p: 40}
+      - {t: doposci, p: 35}
+      - {t: "snow boot*", p: 25}
+      - {t: "snowboot*", p: 25}
+      - {t: schneestiefel, p: 25}
+      - {t: stivali da neve, p: 25}
+      - {t: fellstiefel, p: 22}
+      - {t: bottes fourrees, p: 20}
+      - {t: winterstiefel, p: 15}
+      - {t: apres ski, p: 12}
+      - {t: kandahar, p: 15}
+      - {t: sorel, p: 10}
+      - {t: tecnica, p: 8}
+    ricerche:
+      - Moon Boot
+      - Moon Boot vintage
+      - Après-Ski Stiefel
+      - doposci
+      - Fellstiefel
+
+  - id: piumino
+    nome: Piumino da paninaro
+    colore: "#7b5cff"
+    descrizione: >-
+      Il ragazzo del muretto in settimana bianca: Moncler lucido, Timberland,
+      cintura El Charro, felpa Best Company e zaino Invicta.
+    termini:
+      - {t: moncler, p: 35}
+      - {t: paninaro, p: 30}
+      - {t: paninari, p: 30}
+      - {t: best company, p: 30}
+      - {t: naj oleari, p: 30}
+      - {t: el charro, p: 30}
+      - {t: ciesse, p: 25}
+      - {t: americanino, p: 25}
+      - {t: chevignon, p: 25}
+      - {t: piumino, p: 25}
+      - {t: "*daunen*", p: 22}
+      - {t: doudoune, p: 22}
+      - {t: henri lloyd, p: 20}
+      - {t: invicta, p: 20}
+      - {t: down jacket, p: 18}
+      - {t: puffer, p: 15}
+      - {t: timberland, p: 15}
+      - {t: steppjacke, p: 12}
+      - {t: stone island, p: 10}
+      - {t: c p company, p: 10}
+      - {t: down, p: 8}
+      - {t: burberry, p: 4}
+      - {t: barbour, p: 6}
+      - {t: schott, p: 8}
+    ricerche:
+      - Moncler vintage
+      - Moncler Daunenjacke
+      - Ciesse Piumini
+      - El Charro Gürtel
+      - Best Company Pullover
+      - Naj Oleari
+      - Invicta Rucksack
+      - Henri Lloyd Jacke
+
+  - id: maglioni
+    nome: Maglione di Natale e dolcevita
+    colore: "#2fbf71"
+    descrizione: >-
+      Norvegesi con le renne, jacquard con i fiocchi di neve, il dolcevita sotto
+      il blazer per la sera in baita.
+    termini:
+      - {t: "norweger*", p: 30}
+      - {t: dale of norway, p: 30}
+      - {t: islandpullover, p: 25}
+      - {t: "*rentier*", p: 25}
+      - {t: reindeer, p: 25}
+      - {t: renne, p: 20}
+      - {t: renna, p: 20}
+      - {t: "weihnachts*", p: 22}
+      # Da sole non bastano: i negozi le mettono su qualunque cosa a dicembre.
+      - {t: christmas, p: 8}
+      - {t: xmas, p: 8}
+      - {t: natale, p: 8}
+      - {t: noel, p: 8}
+      - {t: fair isle, p: 22}
+      - {t: "schneeflock*", p: 18}
+      - {t: "snowflake*", p: 18}
+      - {t: "flocon*", p: 15}
+      - {t: dolcevita, p: 18}
+      - {t: "rollkragen*", p: 16}
+      - {t: col roule, p: 16}
+      - {t: turtleneck, p: 16}
+      - {t: jacquard, p: 12}
+      - {t: missoni, p: 12}
+      - {t: mohair, p: 10}
+      - {t: islander, p: 10}
+      - {t: strickpullover, p: 6}
+      - {t: maglione, p: 6}
+    ricerche:
+      - Norwegerpullover
+      - Weihnachtspullover vintage
+      - Rentier Pullover
+      - pull jacquard laine
+      - maglione norvegese
+      - Rollkragenpullover Mohair
+
+  - id: cenone
+    nome: Il cenone
+    colore: "#ffd23f"
+    descrizione: >-
+      La sera in hotel: paillettes, lurex, velluto, spalline importanti e
+      smoking. Escada, Versace, Moschino e Ferré sono di casa.
+    termini:
+      - {t: "paillette*", p: 30}
+      - {t: "sequin*", p: 30}
+      - {t: lurex, p: 22}
+      - {t: "schulterpolster*", p: 22}
+      - {t: spalline, p: 22}
+      - {t: "shoulder pad*", p: 22}
+      - {t: "epaulette*", p: 18}
+      - {t: "smoking*", p: 25}
+      - {t: "tuxedo*", p: 25}
+      - {t: "samtblazer*", p: 18}
+      - {t: "samtsakko*", p: 18}
+      - {t: velvet blazer, p: 18}
+      - {t: "samtkleid*", p: 15}
+      - {t: "glitzer*", p: 15}
+      - {t: "glitter*", p: 15}
+      - {t: lame, p: 15}
+      - {t: strass, p: 10}
+      - {t: "samt*", p: 10}
+      - {t: velvet, p: 10}
+      - {t: velours, p: 10}
+      - {t: velluto, p: 10}
+      - {t: "abendkleid*", p: 15}
+      - {t: "cocktailkleid*", p: 15}
+      - {t: "ballkleid*", p: 12}
+      - {t: robe de soiree, p: 15}
+      - {t: abito da sera, p: 15}
+      - {t: festive, p: 4}
+      - {t: fliege, p: 6}
+      - {t: escada, p: 15}
+      - {t: gianfranco ferre, p: 15}
+      - {t: mugler, p: 15}
+      - {t: versace, p: 12}
+      - {t: moschino, p: 12}
+      - {t: krizia, p: 12}
+      - {t: byblos, p: 12}
+      - {t: genny, p: 12}
+      - {t: laura biagiotti, p: 12}
+      - {t: iceberg, p: 8}
+      - {t: chanel, p: 3}
+      - {t: valentino, p: 3}
+    ricerche:
+      - Paillettenkleid
+      - Pailletten Jacke
+      - Blazer Schulterpolster
+      - Escada vintage
+      - Versace vintage
+      - Samt Smoking
+      - robe paillettes
+      - abito paillettes anni 80
+
+  - id: accessori
+    nome: Occhiali a specchio e accessori
+    colore: "#21d4c6"
+    descrizione: >-
+      Vuarnet e Carrera a specchio, maschera da sci, fascia per capelli,
+      paraorecchie, marsupio e Swatch al polso.
+    termini:
+      - {t: vuarnet, p: 40}
+      - {t: carrera, p: 25}
+      - {t: porsche design, p: 25}
+      - {t: "verspiegelt*", p: 20}
+      - {t: "spiegelbrille*", p: 20}
+      - {t: a specchio, p: 20}
+      - {t: "mirror*", p: 12}
+      - {t: skibrille, p: 20}
+      - {t: "ski goggle*", p: 20}
+      - {t: "goggle*", p: 10}
+      - {t: aviator, p: 12}
+      - {t: ray ban, p: 12}
+      - {t: "*sonnenbrille*", p: 8}
+      - {t: sunglasses, p: 8}
+      - {t: lunettes de soleil, p: 8}
+      - {t: occhiali da sole, p: 8}
+      - {t: stirnband, p: 18}
+      - {t: headband, p: 12}
+      - {t: fascia per capelli, p: 15}
+      - {t: ohrenwarmer, p: 22}
+      - {t: ohrenwaermer, p: 22}
+      - {t: "earmuff*", p: 22}
+      - {t: "ear muff*", p: 22}
+      - {t: paraorecchie, p: 22}
+      - {t: cache oreilles, p: 22}
+      - {t: bauchtasche, p: 18}
+      - {t: gurteltasche, p: 15}
+      - {t: guerteltasche, p: 15}
+      - {t: fanny pack, p: 18}
+      - {t: marsupio, p: 18}
+      - {t: sac banane, p: 18}
+      - {t: swatch, p: 15}
+    ricerche:
+      - Vuarnet
+      - Carrera Sonnenbrille vintage
+      - Porsche Design Brille
+      - Skibrille vintage
+      - Ohrenwärmer
+      - Bauchtasche 80er
+      - Swatch vintage
+
+  # Solo ricerche: i costumi nuovi stanno nei grandi negozi online, che non
+  # leggiamo. Comodo per una festa a tema.
+  - id: festa
+    nome: Costume per la festa a tema
+    colore: "#ff8a3d"
+    solo_ricerche: true
+    descrizione: >-
+      Per una serata a tema basta anche un costume nuovo: tute da sci fluo,
+      tute in acetato e parrucche cotonate.
+    ricerche:
+      - 80er Skianzug Kostüm
+      - Après-Ski Kostüm
+      - 80er Trainingsanzug
+      - Neon Skianzug
+      - 80er Perücke
+
+# Segnali d'epoca: si cercano anche nella descrizione del negozio, tranne quelli
+# con `dove: titolo`. Gli anni singoli stanno solo nel titolo perché le
+# descrizioni raccontano la storia della maison ("Lagerfeld, arrivato nel 1983...").
+epoca:
+  - {t: "80er*", p: 20}
+  - {t: 80s, p: 20}
+  - {t: achtziger, p: 20}
+  - {t: "achtzigerjahre*", p: 20}
+  - {t: anni 80, p: 20}
+  - {t: anni ottanta, p: 20}
+  - {t: annees 80, p: 20}
+  - {t: eighties, p: 20}
+  - {t: "1980*", p: 15}
+  - {t: "1981", p: 15, dove: titolo}
+  - {t: "1982", p: 15, dove: titolo}
+  - {t: "1983", p: 15, dove: titolo}
+  - {t: "1984", p: 15, dove: titolo}
+  - {t: "1985", p: 15, dove: titolo}
+  - {t: "1986", p: 15, dove: titolo}
+  - {t: "1987", p: 15, dove: titolo}
+  - {t: "1988", p: 15, dove: titolo}
+  - {t: "1989", p: 15, dove: titolo}
+  - {t: vintage, p: 10}
+  - {t: retro, p: 8}
+  - {t: made in west germany, p: 8}
+  - {t: "90er*", p: 8}
+  - {t: 90s, p: 8}
+  - {t: "1990*", p: 6}
+  - {t: "70er*", p: 6}
+  - {t: 70s, p: 6}
+  - {t: old school, p: 6}
+  - {t: oldschool, p: 6}
+
+# Le marche simbolo. Si sommano al look: un Moncler vale come piumino e come
+# marca simbolo, ed è giusto che salga in cima.
+marche:
+  - {t: moncler, p: 15}
+  - {t: jet set, p: 15}
+  - {t: jetset, p: 15}
+  - {t: moon boot, p: 15}
+  - {t: "moonboot*", p: 15}
+  - {t: fiorucci, p: 15}
+  - {t: best company, p: 15}
+  - {t: naj oleari, p: 15}
+  - {t: vuarnet, p: 12}
+  - {t: colmar, p: 12}
+  - {t: ellesse, p: 12}
+  - {t: sergio tacchini, p: 12}
+  - {t: bogner, p: 12}
+  - {t: el charro, p: 12}
+  - {t: killy, p: 10}
+  - {t: fila, p: 10}
+  - {t: escada, p: 10}
+  - {t: les copains, p: 10}
+  - {t: ciesse, p: 10}
+  - {t: americanino, p: 10}
+  - {t: chevignon, p: 10}
+  - {t: henri lloyd, p: 10}
+  - {t: invicta, p: 10}
+  - {t: carrera, p: 8}
+  - {t: porsche design, p: 8}
+  - {t: missoni, p: 8}
+  - {t: versace, p: 8}
+  - {t: moschino, p: 8}
+  - {t: gianfranco ferre, p: 8}
+  - {t: mugler, p: 8}
+  - {t: krizia, p: 8}
+  - {t: descente, p: 8}
+  - {t: phenix, p: 8}
+  - {t: fusalp, p: 8}
+  - {t: nevica, p: 8}
+  - {t: perfect moment, p: 8}
+  - {t: swatch, p: 8}
+  - {t: timberland, p: 6}
+  - {t: burberry, p: 6}
+  - {t: benetton, p: 6}
+  - {t: lacoste, p: 6}
+  - {t: fendi, p: 6}
+  - {t: goldbergh, p: 6}
+  - {t: kandahar, p: 6}
+  - {t: luis trenker, p: 6}
+  - {t: chanel, p: 4}
+  - {t: hermes, p: 4}
+
+# Colori e finiture da settimana bianca anni '80.
+colori:
+  - {t: "neon*", p: 10}
+  - {t: "fluo*", p: 10}
+  - {t: fuchsia, p: 8}
+  - {t: fucsia, p: 8}
+  - {t: metallic, p: 8}
+  - {t: metallisch, p: 8}
+  - {t: "leopard*", p: 8}
+  - {t: leo, p: 6}
+  - {t: animal print, p: 8}
+  - {t: "colourblock*", p: 8}
+  - {t: "colorblock*", p: 8}
+  - {t: colour blocking, p: 8}
+  - {t: pink, p: 6}
+  - {t: magenta, p: 6}
+  - {t: turkis, p: 6}
+  - {t: tuerkis, p: 6}
+  - {t: turquoise, p: 6}
+  - {t: zebra, p: 6}
+  - {t: lucido, p: 6}
+  - {t: shiny, p: 6}
+  - {t: knallig, p: 6}
+  - {t: violett, p: 5}
+  - {t: violet, p: 5}
+  - {t: lila, p: 4}
+  - {t: silber, p: 4}
+  - {t: silver, p: 4}
+
+# Abbassano il punteggio senza escludere: fuori stagione per Cortina.
+penalita:
+  - {t: bikini, p: -30}
+  - {t: badeanzug, p: -30}
+  - {t: swimwear, p: -30}
+  - {t: "bademode*", p: -30}
+  - {t: lingerie, p: -30}
+  - {t: "unterwasche*", p: -30}
+  - {t: "sandal*", p: -15}
+  - {t: "sandalett*", p: -15}
+  - {t: "espadrille*", p: -15}
+  - {t: shorts, p: -8}
+  - {t: sommer, p: -12}
+  - {t: playsuit, p: -10}
+  - {t: summer, p: -6}
+  - {t: strand, p: -6}
+  - {t: kurzarm, p: -4}
+  - {t: y2k, p: -6}
+
+# Escludono e basta: oggetti che non si indossano, gioielli, borse, bambini.
+# (Marsupio e Bauchtasche restano: non sono in questa lista.)
+escludi:
+  - figur
+  - vase
+  - tasse
+  - teller
+  - kissen
+  - poster
+  - dvd
+  - buch
+  - spielzeug
+  - puppe
+  - "deko*"
+  - kerze
+  - schale
+  - porzellan
+  - keramik
+  - glas
+  - lampe
+  - spiegel
+  - wandbehang
+  - makramee
+  - teppich
+  - vorhang
+  - tischdecke
+  - untersetzer
+  - bild
+  - besteck
+  - geschirr
+  - home living
+  - "kinder*"
+  - kids
+  - "baby*"
+  - "ohrring*"
+  - "ohrclip*"
+  - clips
+  - "halskette*"
+  - kette
+  - "kettenanh*"
+  - anhanger
+  - "armband*"
+  - "armreif*"
+  - ring
+  - ringe
+  - "brosche*"
+  - "manschettenkn*"
+  - "earring*"
+  - "necklace*"
+  - "bracelet*"
+  - "brooch*"
+  - "pendant*"
+  - jewelry
+  - jewellery
+  - schmuck
+  - "handtasche*"
+  - "umh*ngetasche*"
+  - "schultertasche*"
+  - "clutch*"
+  - bag
+  - bags
+  - "handbag*"
+  - tote
+  - crossbody
+  - taschen
+  - "wallet*"
+  - "portemonnaie*"
+  - "kartenetui*"
+  - card holder
+  - pouch
+  - slg
+  - "schl*sselanh*nger*"
+  - key ring

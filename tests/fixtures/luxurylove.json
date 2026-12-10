@@ -1,0 +1,44 @@
+{
+  "categorie": {
+    "/damen/kleidung/": [
+      {
+        "id_product": 14463,
+        "name": "Skianzug",
+        "canonical_url": "https://luxurylove.ch/damen/kleidung/14463-jetset-vintage-skianzug-damen-36-2509",
+        "manufacturer_name": "JET SET",
+        "price_amount": 200,
+        "regular_price_amount": 250,
+        "has_discount": true,
+        "category_name": "Kleidung",
+        "description_short": "",
+        "cover": {"bySize": {"home_default": {"url": "https://luxurylove.ch/1-home_default/jetset.jpg"}}}
+      },
+      {
+        "id_product": 10101,
+        "name": "Daunenweste",
+        "canonical_url": "https://luxurylove.ch/herren/kleidung/10101-moncler-daunenweste-grosse-3",
+        "manufacturer_name": "Moncler",
+        "price_amount": 440,
+        "regular_price_amount": 440,
+        "has_discount": false,
+        "category_name": "Kleidung",
+        "description_short": "",
+        "cover": {"bySize": {"home_default": {"url": "https://luxurylove.ch/2-home_default/moncler.jpg"}}}
+      }
+    ],
+    "/herren/kleidung/": [
+      {
+        "id_product": 10101,
+        "name": "Daunenweste",
+        "canonical_url": "https://luxurylove.ch/herren/kleidung/10101-moncler-daunenweste-grosse-3",
+        "manufacturer_name": "Moncler",
+        "price_amount": 440,
+        "regular_price_amount": 440,
+        "has_discount": false,
+        "category_name": "Kleidung",
+        "description_short": "",
+        "cover": {"bySize": {"home_default": {"url": "https://luxurylove.ch/2-home_default/moncler.jpg"}}}
+      }
+    ]
+  }
+}

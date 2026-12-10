@@ -1,0 +1,100 @@
+# ---------------------------------------------------------------------------
+# Dove cerca il radar.
+#
+# Due famiglie, trattate in modo diverso:
+#
+#   negozi       letti in automatico a ogni giro. Sono negozi svizzeri che
+#                pubblicano il catalogo in un formato leggibile (Shopify,
+#                PrestaShop) e il cui robots.txt lo consente.
+#
+#   marketplace  NON letti dal radar: rispondono alle richieste automatiche con
+#                il blocco anti-bot di Cloudflare (403 o captcha, verificato il
+#                10/12/2026 su ricardo.ch, tutti.ch, anibis.ch e marko.ch) e un
+#                blocco esplicito non lo aggiriamo. La dashboard prepara invece le
+#                ricerche: un tocco e si aprono nel tuo browser, dove funzionano.
+#
+# Dopo una modifica: `python -m cinepanettone validate`, poi `update`.
+# ---------------------------------------------------------------------------
+
+negozi:
+  - id: zuerichvintage
+    nome: Zuerich Vintage
+    dove: Zurigo
+    tipo: shopify
+    url: https://www.zuerichvintage.ch
+    # Tutto il catalogo: circa 1'100 pezzi, 5 richieste. Le tute da sci anni
+    # '80/'90 (Colmar, Ellesse, Sergio Tacchini) stanno qui.
+    # Il negozio scrive "(Men)" sui capi da uomo; il resto è da donna.
+    genere_predefinito: donna
+    marca_da: descrizione        # la marca è nella scheda: "Marke: Colmar"
+
+  - id: reawake
+    nome: REAWAKE
+    dove: Zurigo, Berna, Basilea
+    tipo: shopify
+    url: https://www.reawake.ch
+    # Usato di lusso (Moncler, Chanel, Hermès...). Il catalogo completo ha oltre
+    # 70'000 schede, quasi tutte già vendute: la collezione "available" contiene
+    # solo i pezzi acquistabili, circa 1'200, in 5 richieste.
+    collezione: available
+    marca_da: titolo             # "MONCLER Moyadons Long Jacket ..."
+
+  - id: luxurylove
+    nome: LUXURYLOVE
+    dove: Svizzera (online)
+    tipo: prestashop
+    url: https://luxurylove.ch
+    # Il robots.txt di LUXURYLOVE vieta ai programmi la ricerca interna, non le
+    # categorie: il radar legge solo le categorie qui sotto (circa 12 richieste).
+    categorie:
+      - path: /damen/kleidung/
+        genere: donna
+      - path: /herren/kleidung/
+        genere: uomo
+      - path: /damen/schuhe/stiefel/
+        genere: donna
+      - path: /herren/schuhe/stiefel/
+        genere: uomo
+      - path: /damen/accessoires/sonnenbrillen-brillen/
+        genere: donna
+      - path: /herren/accessoires/sonnenbrillen-brillen/
+        genere: uomo
+      - path: /damen/accessoires/huete-muetzen/
+        genere: donna
+      - path: /herren/accessoires/huete-muetzen/
+        genere: uomo
+
+# Regole di cortesia valide per tutti i negozi.
+cortesia:
+  pausa_secondi: 1.0       # tra una richiesta e l'altra allo stesso negozio
+  timeout_secondi: 30
+  max_richieste: 40        # tetto per negozio e per giro: protegge da cataloghi esplosi
+
+# ---------------------------------------------------------------------------
+# Ricerche pronte. {q} diventa la ricerca, già codificata per l'indirizzo.
+# Chi non ha un indirizzo di ricerca stabile (tutti, anibis, marko usano
+# indirizzi cifrati che non si possono comporre da fuori) usa `apri`: la
+# dashboard copia le parole negli appunti e apre il sito, tu incolli.
+# `look`, se c'è, limita il marketplace ad alcuni look.
+# ---------------------------------------------------------------------------
+marketplace:
+  - id: ricardo
+    nome: Ricardo
+    cerca: "https://www.ricardo.ch/it/s/{q}/"
+  - id: tutti
+    nome: tutti.ch
+    apri: "https://www.tutti.ch/"
+  - id: anibis
+    nome: anibis.ch
+    apri: "https://www.anibis.ch/"
+  - id: marko
+    nome: marko
+    apri: "https://marko.ch/"
+  - id: ebay
+    nome: eBay.ch
+    # _sop=10: più recenti prima. LH_PrefLoc=1: solo oggetti che si trovano in Svizzera.
+    cerca: "https://www.ebay.ch/sch/i.html?_nkw={q}&_sop=10&LH_PrefLoc=1"
+  - id: galaxus
+    nome: Galaxus
+    cerca: "https://www.galaxus.ch/it/search?q={q}"
+    look: [festa]

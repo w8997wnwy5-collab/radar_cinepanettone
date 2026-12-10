@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Radar Cinepanettone</title>
+<meta name="description" content="Pellicce, tute da sci anni '80, Moon Boot e paillettes nei negozi svizzeri, aggiornati ogni giorno.">
+<meta name="theme-color" content="#0e1230">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e1230'/%3E%3Cpath d='M-2 24 L24 -2 L30 -2 L-2 30Z' fill='%23ff3ea5'/%3E%3Cpath d='M4 30 L30 4 L34 4 L4 34Z' fill='%23ffd23f'/%3E%3Cpath d='M10 34 L34 10 L34 16 L16 34Z' fill='%2321d4c6'/%3E%3C/svg%3E">
+<style>
+/* ---------------------------------------------------------------------------
+   Colori. Il tema scuro è "Cortina di notte", quello chiaro "neve": il neon
+   resta negli accenti, il testo sta sempre su fondi ad alto contrasto.
+   --------------------------------------------------------------------------- */
+:root{
+  color-scheme: dark;
+  --plane:#0e1230; --surface:#161b44; --surface-2:#1f2558; --surface-3:#29306a;
+  --ink:#ffffff; --ink-2:#c9cdf2; --muted:#9ba1d3;
+  --border:rgba(255,255,255,.13); --border-2:rgba(255,255,255,.24);
+  --pink:#ff3ea5; --yellow:#ffd23f; --turq:#21d4c6; --violet:#7b5cff;
+  --accent:#ff3ea5; --on-accent:#0e1230; --accent-soft:rgba(255,62,165,.16);
+  --ok:#2fd27a; --ko:#ff6b6b;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+  --radius:14px; --gap:14px;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+}
+@media (prefers-color-scheme: light){
+  :root{
+    color-scheme: light;
+    --plane:#f4f5fb; --surface:#ffffff; --surface-2:#eceef8; --surface-3:#e0e3f3;
+    --ink:#12163a; --ink-2:#41466f; --muted:#5f648f;
+    --border:rgba(18,22,58,.12); --border-2:rgba(18,22,58,.24);
+    --accent:#c8106f; --on-accent:#ffffff; --accent-soft:rgba(200,16,111,.10);
+    --ok:#12804a; --ko:#c43131;
+    --shadow:0 8px 24px rgba(18,22,58,.10);
+  }
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--plane);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:16px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--turq);outline-offset:2px;border-radius:6px}
+
+/* ------------------------------- intestazione ---------------------------- */
+.hero{position:relative;overflow:hidden;color:#fff;
+  background:
+    radial-gradient(2px 2px at 12% 30%,rgba(255,255,255,.8) 50%,transparent 51%),
+    radial-gradient(2px 2px at 28% 70%,rgba(255,255,255,.6) 50%,transparent 51%),
+    radial-gradient(3px 3px at 46% 22%,rgba(255,255,255,.7) 50%,transparent 51%),
+    radial-gradient(2px 2px at 63% 58%,rgba(255,255,255,.6) 50%,transparent 51%),
+    radial-gradient(3px 3px at 79% 18%,rgba(255,255,255,.8) 50%,transparent 51%),
+    radial-gradient(2px 2px at 91% 64%,rgba(255,255,255,.6) 50%,transparent 51%),
+    radial-gradient(2px 2px at 55% 85%,rgba(255,255,255,.5) 50%,transparent 51%),
+    linear-gradient(160deg,#0b0f2c 0%,#1a1f5c 55%,#2a1f63 100%);}
+.hero .wrap{padding-block:22px 18px;display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap}
+.titolo{flex:1 1 420px;min-width:0}
+.titolo .kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#c9cdf2;font-weight:600}
+h1{margin:4px 0 6px;font-size:clamp(30px,6vw,52px);line-height:.95;font-weight:900;font-style:italic;letter-spacing:-.01em;text-transform:uppercase}
+h1 span{background:linear-gradient(90deg,var(--pink),var(--yellow) 55%,var(--turq));-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 14px rgba(255,62,165,.35))}
+.titolo p{margin:0;color:#d9dcf8;max-width:60ch}
+.hero-info{display:flex;flex-direction:column;gap:6px;align-items:flex-end;font-size:13px;color:#d9dcf8}
+.hero-info strong{color:#fff}
+.strisce{height:10px;background:linear-gradient(115deg,var(--pink) 0 25%,var(--violet) 25% 50%,var(--turq) 50% 75%,var(--yellow) 75% 100%)}
+
+/* ----------------------------------- schede ------------------------------ */
+nav.tabs{position:sticky;top:0;z-index:30;background:var(--plane);background:color-mix(in srgb,var(--plane) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tab{appearance:none;border:0;background:none;padding:14px 14px 12px;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tab .n{font-weight:600;font-size:12px;background:var(--surface-2);border-radius:999px;padding:1px 7px;margin-left:4px;color:var(--ink-2)}
+main{padding-block:18px 60px}
+section[hidden]{display:none}
+
+/* ------------------------------------ KPI -------------------------------- */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px}
+.kpi .v{font-size:26px;font-weight:800;line-height:1.1}
+.kpi .l{font-size:12.5px;color:var(--muted)}
+.kpi.clic{cursor:pointer;text-align:left;font:inherit;color:inherit}
+.kpi.clic:hover{border-color:var(--border-2)}
+
+/* ---------------------------------- filtri ------------------------------- */
+.filtri{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.riga{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{appearance:none;border:1px solid var(--border-2);background:var(--surface-2);border-radius:999px;padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:var(--ink-2)}
+.chip:hover{border-color:var(--ink-2)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--plane);border-color:var(--ink)}
+.chip .dot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.15)}
+.chip .c{font-weight:500;opacity:.75}
+.chip.zero:not([aria-pressed="true"]){opacity:.55}
+.campo{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);font-weight:600}
+.campo input[type=search],.campo input[type=text],.campo select{background:var(--surface-2);border:1px solid var(--border-2);border-radius:10px;padding:8px 10px;min-width:0;color:var(--ink);font-weight:500;font-size:14px}
+.cerca{flex:1 1 220px}
+.cerca input{width:100%}
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--border-2);border-radius:10px;padding:2px}
+.seg button{appearance:none;border:0;background:none;border-radius:8px;padding:6px 11px;cursor:pointer;font-weight:600;font-size:13.5px;color:var(--ink-2)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--plane)}
+.spunta{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--ink-2);cursor:pointer;user-select:none}
+.spunta input{accent-color:var(--accent);width:16px;height:16px}
+.esito{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 2px 12px;color:var(--muted);font-size:13.5px;flex-wrap:wrap}
+.link-btn{appearance:none;border:0;background:none;color:var(--accent);font-weight:700;cursor:pointer;padding:4px 2px}
+.btn.toggle-filtri{display:none}
+
+/* ---------------------------------- schede capo -------------------------- */
+.griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:var(--gap)}
+.capo{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;transition:transform .15s ease,border-color .15s ease}
+.capo:hover{transform:translateY(-2px);border-color:var(--border-2)}
+.capo.visto .foto img{opacity:.55;filter:saturate(.6)}
+.foto{position:relative;aspect-ratio:4/5;background:linear-gradient(135deg,var(--surface-2),var(--surface-3));display:block}
+.foto img{width:100%;height:100%;object-fit:cover;display:block}
+.foto .vuota{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-weight:700;padding:16px;text-align:center}
+.badge{position:absolute;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:4px 9px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.badge.nuovo{top:10px;left:10px;background:var(--yellow);color:#1b1500}
+.badge.liv{top:10px;right:10px;background:rgba(14,18,48,.82);color:#fff;backdrop-filter:blur(4px)}
+.badge.liv.doc{background:var(--pink);color:#1b0010}
+.badge.sparito{bottom:10px;left:10px;background:#3a3f63;color:#fff}
+.corpo{padding:12px 13px 13px;display:flex;flex-direction:column;gap:6px;flex:1}
+.looks{display:flex;gap:6px;flex-wrap:wrap}
+.lk{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--ink-2)}
+.lk .dot{width:8px;height:8px;border-radius:50%}
+.capo h3{margin:0;font-size:15px;line-height:1.3;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{font-size:13px;color:var(--ink-2)}
+.meta .sep{opacity:.5;margin:0 1px}
+.meta span.pz{white-space:nowrap}
+.prezzo{display:flex;align-items:baseline;gap:8px;margin-top:2px}
+.prezzo b{font-size:19px}
+.prezzo s{color:var(--muted);font-size:13px}
+.punti{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.barra{flex:1;height:5px;background:var(--surface-3);border-radius:99px;overflow:hidden}
+.barra i{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--pink))}
+.perche{font-size:12px;color:var(--muted);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.perche b{color:var(--ink-2);font-weight:600}
+.azioni{display:flex;gap:6px;margin-top:auto;padding-top:6px}
+.btn{appearance:none;border:1px solid var(--border-2);background:var(--surface-2);border-radius:10px;padding:8px 10px;cursor:pointer;font-weight:700;font-size:13.5px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--ink)}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primario{flex:1;background:var(--accent);border-color:var(--accent);color:var(--on-accent);white-space:nowrap}
+.btn.icona{width:40px;padding:8px 0}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--plane);border-color:var(--ink)}
+.vuoto{background:var(--surface);border:1px dashed var(--border-2);border-radius:var(--radius);padding:28px;text-align:center;color:var(--ink-2)}
+.vuoto b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+.vuoto .btn{margin-top:14px}
+.griglia > .vuoto{grid-column:1/-1}
+
+/* -------------------------------- marketplace ---------------------------- */
+.intro{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;color:var(--ink-2)}
+.intro b{color:var(--ink)}
+.libera{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:10px}
+.libera .campo{flex:1 1 240px}
+.libera input{width:100%}
+.mk{display:flex;gap:6px;flex-wrap:wrap}
+.mk a{font-size:13px;padding:6px 10px;border-radius:9px}
+.mk a .ico{font-size:11px;opacity:.8}
+.gruppo{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px;border-left:6px solid var(--c,var(--accent))}
+.gruppo{scroll-margin-top:64px}
+.gruppo h3{margin:0 0 2px;font-size:17px}
+.gruppo p{margin:0 0 10px;color:var(--ink-2);font-size:13.5px}
+.query{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--border)}
+.query .q{font-weight:700}
+
+/* ---------------------------------- controllo ---------------------------- */
+.pannello{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px}
+.pannello h3{margin:0 0 10px;font-size:16px}
+.tabella{width:100%;border-collapse:collapse;font-size:13.5px}
+.tabella th,.tabella td{text-align:left;padding:8px 8px;border-top:1px solid var(--border);vertical-align:top}
+.tabella th{color:var(--muted);font-weight:600;font-size:12.5px;border-top:0}
+.tabella td.n{text-align:right;font-variant-numeric:tabular-nums}
+.stato{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.stato i{width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.stato.ko i{background:var(--ko)}
+.scorri{overflow-x:auto}
+.formula{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.formula div{background:var(--surface-2);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--ink-2)}
+.formula b{display:block;color:var(--ink);font-size:15px}
+.nota{color:var(--muted);font-size:13px}
+
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--plane);padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;max-width:min(92vw,520px);text-align:center;z-index:50;box-shadow:var(--shadow)}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{color:var(--muted);font-size:12.5px;padding-block:24px 40px;border-top:1px solid var(--border)}
+
+@media (max-width:760px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpi{padding:8px 11px}
+  .kpi .v{font-size:21px}
+  .kpi .l{font-size:12px;line-height:1.3}
+  #chip-look{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-12px;padding-inline:12px}
+  #chip-look::-webkit-scrollbar{display:none}
+  .chip{flex:none}
+  .btn.toggle-filtri{display:inline-flex}
+  .filtri:not(.aperti) .extra{display:none}
+  .cerca{flex-basis:160px}
+  .hero-info{align-items:flex-start}
+  .griglia{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .corpo{padding:10px}
+  .capo h3{font-size:14px}
+  .prezzo b{font-size:17px}
+  .azioni .btn{padding:8px 6px}
+  .btn.icona{width:34px;flex:none}
+  .perche{display:none}
+  .gruppo .query{flex-direction:column;align-items:flex-start;gap:6px}
+}
+@media (max-width:380px){ .griglia{grid-template-columns:1fr} }
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="titolo">
+      <div class="kicker">Negozi svizzeri · aggiornato ogni giorno</div>
+      <h1><span>Radar Cinepanettone</span></h1>
+      <p>Pellicce, tute da sci anni '80, Moon Boot, piumini da paninaro e paillettes per il cenone: tutto quello che oggi è in vendita in stile Cortina '83.</p>
+    </div>
+    <div class="hero-info" id="hero-info" aria-live="polite">Carico la vetrina…</div>
+  </div>
+  <div class="strisce" aria-hidden="true"></div>
+</header>
+
+<nav class="tabs" aria-label="Sezioni">
+  <div class="wrap" role="tablist">
+    <button class="tab" role="tab" id="tab-vetrina" aria-controls="sec-vetrina" aria-selected="true">Vetrina <span class="n" id="n-vetrina">·</span></button>
+    <button class="tab" role="tab" id="tab-cerca" aria-controls="sec-cerca" aria-selected="false">Cerca su Ricardo &amp; co.</button>
+    <button class="tab" role="tab" id="tab-controllo" aria-controls="sec-controllo" aria-selected="false">Controllo</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <!-- =============================== VETRINA =============================== -->
+  <section id="sec-vetrina" role="tabpanel" aria-labelledby="tab-vetrina">
+    <div class="kpis" id="kpis"></div>
+
+    <div class="filtri" id="filtri" role="search">
+      <div class="riga" id="chip-look" aria-label="Look"></div>
+      <div class="riga">
+        <label class="campo cerca">Cerca<input type="search" id="f-q" placeholder="Moncler, Colmar, pelliccia, 80er…" autocomplete="off"></label>
+        <button type="button" class="btn toggle-filtri" id="toggle-filtri" aria-expanded="false" aria-controls="filtri">Filtri</button>
+        <div class="campo extra">Per
+          <div class="seg" id="f-genere">
+            <button type="button" data-v="" aria-pressed="true">Tutti</button>
+            <button type="button" data-v="donna" aria-pressed="false">Donna</button>
+            <button type="button" data-v="uomo" aria-pressed="false">Uomo</button>
+          </div>
+        </div>
+        <label class="campo extra">Taglia<input type="text" id="f-taglia" placeholder="es. M, 38" size="7" autocomplete="off"></label>
+        <label class="campo extra">Prezzo<select id="f-prezzo">
+          <option value="">Qualsiasi</option>
+          <option value="50">fino a CHF 50</option>
+          <option value="100">fino a CHF 100</option>
+          <option value="200">fino a CHF 200</option>
+          <option value="500">fino a CHF 500</option>
+          <option value="1000">fino a CHF 1'000</option>
+        </select></label>
+      </div>
+      <div class="riga extra">
+        <label class="campo">Negozio<select id="f-negozio"><option value="">Tutti i negozi</option></select></label>
+        <label class="campo">Ordina<select id="f-ordina">
+          <option value="score">Più cinepanettone</option>
+          <option value="nuovi">Arrivati da poco</option>
+          <option value="prezzo_su">Prezzo crescente</option>
+          <option value="prezzo_giu">Prezzo decrescente</option>
+        </select></label>
+        <div class="riga" id="chip-livello" aria-label="Livello"></div>
+      </div>
+      <div class="riga extra">
+        <label class="spunta"><input type="checkbox" id="f-nuovi"> Solo arrivi recenti</label>
+        <label class="spunta"><input type="checkbox" id="f-visti"> Nascondi già visti</label>
+        <label class="spunta"><input type="checkbox" id="f-salvati"> Solo salvati</label>
+      </div>
+    </div>
+
+    <div class="esito"><span id="conteggio" aria-live="polite"></span><button class="link-btn" id="azzera" type="button">Azzera i filtri</button></div>
+    <div class="griglia" id="griglia"></div>
+  </section>
+
+  <!-- ============================= MARKETPLACE ============================= -->
+  <section id="sec-cerca" role="tabpanel" aria-labelledby="tab-cerca" hidden>
+    <div class="intro">
+      <b>Perché qui ci sono solo ricerche pronte.</b> Ricardo, tutti.ch, anibis.ch e marko sono i posti dove si trova di più,
+      ma rispondono alle richieste automatiche con un blocco anti-bot (Cloudflare): il radar non lo aggira.
+      Queste ricerche si aprono nel tuo browser, dove funzionano normalmente. Ricardo, eBay.ch e Galaxus vanno dritti ai risultati;
+      per tutti.ch, anibis.ch e marko le parole vengono copiate negli appunti e il sito si apre: incollale nella ricerca.
+      <div class="libera">
+        <label class="campo">Una ricerca tua<input type="search" id="q-libera" placeholder="es. Moncler vintage, Pelzmantel" autocomplete="off"></label>
+        <div class="mk" id="mk-libera"></div>
+      </div>
+    </div>
+    <div id="gruppi"></div>
+  </section>
+
+  <!-- =============================== CONTROLLO ============================= -->
+  <section id="sec-controllo" role="tabpanel" aria-labelledby="tab-controllo" hidden>
+    <div class="pannello">
+      <h3>Negozi letti in automatico</h3>
+      <div class="scorri"><table class="tabella" id="t-negozi"></table></div>
+      <p class="nota" id="nota-negozi"></p>
+    </div>
+    <div class="pannello">
+      <h3>Marketplace</h3>
+      <div class="scorri"><table class="tabella" id="t-market"></table></div>
+    </div>
+    <div class="pannello">
+      <h3>Come nasce il punteggio</h3>
+      <div class="formula" id="formula"></div>
+      <p class="nota" id="soglie"></p>
+    </div>
+    <div class="pannello">
+      <h3>Ultimi giorni</h3>
+      <div class="scorri"><table class="tabella" id="t-giorni"></table></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Radar personale: legge solo cataloghi pubblici, una richiesta al secondo, e rispetta il robots.txt di ogni negozio.
+    Preferiti e pezzi già visti restano solo in questo browser. Prezzi e disponibilità li conferma il negozio.
+  </div>
+</footer>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+var LS = "radar-cine:";
+var D = null;
+var LOOK = {}, NEGOZI = {};
+var visti = new Set(lsGet("visti", []));
+var salvati = lsGet("salvati", {});
+var F = {look: new Set(), livelli: new Set(), genere: "", negozio: "", q: "", taglia: "",
+         prezzoMax: null, ordina: "score", soloNuovi: false, nascondiVisti: false, soloSalvati: false};
+
+/* --------------------------------- utilità -------------------------------- */
+function lsGet(k, def){ try{ var v = localStorage.getItem(LS + k); return v === null ? def : JSON.parse(v); }catch(e){ return def; } }
+function lsSet(k, v){ try{ localStorage.setItem(LS + k, JSON.stringify(v)); }catch(e){} }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+function $(id){ return document.getElementById(id); }
+function norm(s){ return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ß/g, "ss"); }
+function chf(v){
+  if (v == null) return "prezzo sul sito";
+  var intero = Math.round(v) === v;
+  return "CHF " + (intero ? v.toLocaleString("de-CH") + ".–" : v.toLocaleString("de-CH", {minimumFractionDigits: 2, maximumFractionDigits: 2}));
+}
+function daQuanto(iso){
+  if (!iso) return "";
+  var d = new Date(iso), s = (Date.now() - d.getTime()) / 1000;
+  if (s < 90) return "adesso";
+  if (s < 3600) return Math.round(s / 60) + " min fa";
+  if (s < 86400) return Math.round(s / 3600) + (Math.round(s / 3600) === 1 ? " ora fa" : " ore fa");
+  if (s < 172800) return "ieri";
+  if (s < 86400 * 14) return Math.round(s / 86400) + " giorni fa";
+  return d.toLocaleDateString("it-CH");
+}
+function dataOra(iso){ return iso ? new Date(iso).toLocaleString("it-CH", {day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit"}) : "–"; }
+function toast(msg){ var t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(function(){ t.classList.remove("on"); }, 3200); }
+function eNuovo(c){
+  if (!c.arrivato_il) return false;
+  return Date.now() - new Date(c.arrivato_il).getTime() < (D.giorni_novita || 3) * 86400000;
+}
+function quando(c){ return new Date(c.arrivato_il || c.visto_il || 0).getTime(); }
+
+/* ---------------------------------- avvio --------------------------------- */
+function carica(){
+  fetch("data/capi.json", {cache: "no-cache"})
+    .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function(d){ D = d; inizializza(); })
+    .catch(function(){
+      $("hero-info").textContent = "Dati non disponibili";
+      $("griglia").innerHTML = '<div class="vuoto"><b>La vetrina non è ancora pronta.</b>Il primo giro del radar non è ancora passato, oppure la pagina è stata aperta da file: usa <code>python -m cinepanettone serve</code>.</div>';
+    });
+}
+
+function inizializza(){
+  D.look.forEach(function(l){ LOOK[l.id] = l; });
+  D.negozi.forEach(function(n){ NEGOZI[n.id] = n; });
+
+  var s = D.stats;
+  $("hero-info").innerHTML =
+    "<span>Aggiornato <strong>" + esc(daQuanto(D.aggiornato_il || D.generato_il)) + "</strong></span>" +
+    "<span><strong>" + s.totale + "</strong> pezzi in vetrina da <strong>" + s.negozi_totali + "</strong> negozi</span>";
+  $("n-vetrina").textContent = s.totale;
+
+  D.negozi.forEach(function(n){
+    var o = document.createElement("option"); o.value = n.id; o.textContent = n.nome; $("f-negozio").appendChild(o);
+  });
+
+  ripristina();
+  costruisciChip();
+  agganciaFiltri();
+  disegnaKpi();
+  disegna();
+  costruisciRicerche();
+  costruisciControllo();
+  var h = (location.hash || "").replace("#", "");
+  if (h === "cerca" || h === "controllo") mostraTab(h);
+}
+
+function ripristina(){
+  var p = lsGet("filtri", null);
+  if (!p) return;
+  F.look = new Set((p.look || []).filter(function(id){ return LOOK[id]; }));
+  F.livelli = new Set(p.livelli || []);
+  F.genere = p.genere || ""; F.ordina = p.ordina || "score";
+  F.nascondiVisti = !!p.nascondiVisti;
+  $("f-ordina").value = F.ordina;
+  $("f-visti").checked = F.nascondiVisti;
+  [].forEach.call($("f-genere").children, function(b){ b.setAttribute("aria-pressed", String(b.dataset.v === F.genere)); });
+}
+function salvaFiltri(){
+  lsSet("filtri", {look: Array.from(F.look), livelli: Array.from(F.livelli), genere: F.genere,
+                   ordina: F.ordina, nascondiVisti: F.nascondiVisti});
+}
+
+function costruisciChip(){
+  var perLook = {};
+  D.capi.forEach(function(c){ (c.look || []).forEach(function(id){ perLook[id] = (perLook[id] || 0) + 1; }); });
+  var h = "";
+  D.look.forEach(function(l){
+    if (l.solo_ricerche) return;
+    h += '<button type="button" class="chip' + (perLook[l.id] ? "" : " zero") + '" data-look="' + esc(l.id) + '" aria-pressed="' + F.look.has(l.id) + '">' +
+         '<span class="dot" style="background:' + esc(l.colore) + '"></span>' + esc(l.nome) +
+         ' <span class="c">' + (perLook[l.id] || 0) + "</span></button>";
+  });
+  $("chip-look").innerHTML = h;
+  $("chip-look").onclick = function(e){
+    var b = e.target.closest("[data-look]"); if (!b) return;
+    alterna(F.look, b.dataset.look); b.setAttribute("aria-pressed", String(F.look.has(b.dataset.look)));
+    aggiorna();
+  };
+  var hl = "";
+  [["doc", D.livelli.doc], ["ci_sta", D.livelli.ci_sta], ["forse", D.livelli.forse]].forEach(function(x){
+    hl += '<button type="button" class="chip" data-liv="' + x[0] + '" aria-pressed="' + F.livelli.has(x[0]) + '">' + esc(x[1]) + "</button>";
+  });
+  $("chip-livello").innerHTML = hl;
+  $("chip-livello").onclick = function(e){
+    var b = e.target.closest("[data-liv]"); if (!b) return;
+    alterna(F.livelli, b.dataset.liv); b.setAttribute("aria-pressed", String(F.livelli.has(b.dataset.liv)));
+    aggiorna();
+  };
+}
+function alterna(set, v){ if (set.has(v)) set.delete(v); else set.add(v); }
+
+function agganciaFiltri(){
+  $("f-q").addEventListener("input", function(e){ F.q = e.target.value; aggiorna(); });
+  $("f-taglia").addEventListener("input", function(e){ F.taglia = e.target.value; aggiorna(); });
+  $("f-prezzo").addEventListener("change", function(e){ F.prezzoMax = e.target.value ? +e.target.value : null; aggiorna(); });
+  $("toggle-filtri").onclick = function(){
+    var aperti = $("filtri").classList.toggle("aperti");
+    this.setAttribute("aria-expanded", String(aperti));
+  };
+  $("f-genere").onclick = function(e){
+    var b = e.target.closest("button"); if (!b) return;
+    F.genere = b.dataset.v;
+    [].forEach.call(this.children, function(x){ x.setAttribute("aria-pressed", String(x === b)); });
+    aggiorna();
+  };
+  $("f-negozio").addEventListener("change", function(e){ F.negozio = e.target.value; aggiorna(); });
+  $("f-ordina").addEventListener("change", function(e){ F.ordina = e.target.value; aggiorna(); });
+  $("f-nuovi").addEventListener("change", function(e){ F.soloNuovi = e.target.checked; aggiorna(); });
+  $("f-visti").addEventListener("change", function(e){ F.nascondiVisti = e.target.checked; aggiorna(); });
+  $("f-salvati").addEventListener("change", function(e){ F.soloSalvati = e.target.checked; aggiorna(); });
+  $("azzera").onclick = azzera;
+  document.querySelector("nav.tabs").onclick = function(e){
+    var b = e.target.closest(".tab"); if (b) mostraTab(b.id.replace("tab-", ""));
+  };
+  $("griglia").addEventListener("click", function(e){
+    var v = e.target.closest("[data-vai-ricerche]");
+    if (v) { mostraTab("cerca"); var g = $("g-" + v.dataset.vaiRicerche); if (g) g.scrollIntoView({block: "start"}); return; }
+    azioneCapo(e);
+  });
+}
+
+function azzera(){
+  F.look.clear(); F.livelli.clear(); F.genere = ""; F.negozio = ""; F.q = ""; F.taglia = "";
+  F.prezzoMax = null; F.soloNuovi = false; F.nascondiVisti = false; F.soloSalvati = false;
+  $("f-q").value = ""; $("f-taglia").value = ""; $("f-negozio").value = "";
+  $("f-prezzo").value = "";
+  $("f-nuovi").checked = $("f-visti").checked = $("f-salvati").checked = false;
+  [].forEach.call(document.querySelectorAll("#chip-look .chip,#chip-livello .chip"), function(b){ b.setAttribute("aria-pressed", "false"); });
+  [].forEach.call($("f-genere").children, function(b){ b.setAttribute("aria-pressed", String(b.dataset.v === "")); });
+  aggiorna();
+}
+
+function aggiorna(){ salvaFiltri(); disegna(); }
+
+// Sul telefono i filtri secondari stanno dietro "Filtri": il pulsante dice quanti sono attivi.
+function contaFiltri(){
+  var n = (F.genere ? 1 : 0) + (F.taglia ? 1 : 0) + (F.prezzoMax != null ? 1 : 0) + (F.negozio ? 1 : 0) +
+          F.livelli.size + (F.soloNuovi ? 1 : 0) + (F.nascondiVisti ? 1 : 0) + (F.soloSalvati ? 1 : 0);
+  $("toggle-filtri").textContent = n ? "Filtri · " + n : "Filtri";
+}
+
+/* ------------------------------ filtro e ordine ---------------------------- */
+function elenco(){
+  var perId = {};
+  D.capi.forEach(function(c){ perId[c.id] = c; });
+  var base = D.capi;
+  if (F.soloSalvati) {
+    base = Object.keys(salvati).map(function(id){
+      return perId[id] || Object.assign({}, salvati[id], {_sparito: true});
+    });
+  }
+  var q = norm(F.q).trim().split(/\s+/).filter(Boolean);
+  var t = norm(F.taglia).trim();
+  return base.filter(function(c){
+    if (F.look.size && !(c.look || []).some(function(id){ return F.look.has(id); })) return false;
+    if (F.livelli.size && !F.livelli.has(c.livello)) return false;
+    if (F.genere && c.genere && c.genere !== F.genere && c.genere !== "unisex") return false;
+    if (F.negozio && c.fonte_id !== F.negozio) return false;
+    if (F.prezzoMax != null && (c.prezzo == null || c.prezzo > F.prezzoMax)) return false;
+    if (t && norm(c.taglia).indexOf(t) < 0) return false;
+    if (F.soloNuovi && !eNuovo(c)) return false;
+    if (F.nascondiVisti && visti.has(c.id)) return false;
+    if (q.length) {
+      var testo = norm([c.titolo, c.marca, c.fonte, c.taglia, (c.match || []).join(" "),
+                        (c.look || []).map(function(id){ return LOOK[id] ? LOOK[id].nome : ""; }).join(" ")].join(" "));
+      if (!q.every(function(p){ return testo.indexOf(p) >= 0; })) return false;
+    }
+    return true;
+  });
+}
+function ordina(l){
+  var f = {
+    score: function(a, b){ return (b.score - a.score) || (quando(b) - quando(a)); },
+    nuovi: function(a, b){ return (quando(b) - quando(a)) || (b.score - a.score); },
+    prezzo_su: function(a, b){ return (a.prezzo == null) - (b.prezzo == null) || (a.prezzo - b.prezzo); },
+    prezzo_giu: function(a, b){ return (a.prezzo == null) - (b.prezzo == null) || (b.prezzo - a.prezzo); }
+  }[F.ordina] || function(){ return 0; };
+  return l.slice().sort(f);
+}
+
+/* --------------------------------- disegno -------------------------------- */
+function disegnaKpi(){
+  var s = D.stats, liv = s.per_livello || {};
+  var tiles = [
+    [s.totale, "pezzi in vetrina", null],
+    [s.nuovi, "arrivati negli ultimi " + (D.giorni_novita || 3) + " giorni", "nuovi"],
+    [liv.doc || 0, "Cortina doc", "doc"],
+    [s.negozi_ok + "/" + s.negozi_totali, "negozi letti all'ultimo giro", "controllo"]
+  ];
+  $("kpis").innerHTML = tiles.map(function(t){
+    var tag = t[2] ? 'button type="button" class="kpi clic" data-k="' + t[2] + '"' : 'div class="kpi"';
+    return "<" + tag + '><div class="v">' + esc(t[0]) + '</div><div class="l">' + esc(t[1]) + "</div></" + (t[2] ? "button" : "div") + ">";
+  }).join("");
+  $("kpis").onclick = function(e){
+    var b = e.target.closest("[data-k]"); if (!b) return;
+    if (b.dataset.k === "controllo") return mostraTab("controllo");
+    azzera();
+    if (b.dataset.k === "nuovi") { F.soloNuovi = true; $("f-nuovi").checked = true; F.ordina = "nuovi"; $("f-ordina").value = "nuovi"; }
+    if (b.dataset.k === "doc") { F.livelli.add("doc"); document.querySelector('[data-liv="doc"]').setAttribute("aria-pressed", "true"); }
+    aggiorna();
+  };
+}
+
+function disegna(){
+  contaFiltri();
+  var l = ordina(elenco());
+  var tot = D.capi.length;
+  $("conteggio").textContent = F.soloSalvati
+    ? l.length + (l.length === 1 ? " pezzo salvato" : " pezzi salvati")
+    : (l.length === tot ? tot + " pezzi" : l.length + " di " + tot + " pezzi");
+  if (!l.length) {
+    var lk = Array.from(F.look).map(function(id){ return LOOK[id]; }).filter(Boolean)[0];
+    var vai = '<br><button type="button" class="btn" data-vai-ricerche="' + esc(lk ? lk.id : D.look[0].id) + '">Ricerche pronte' +
+              (lk ? " per " + esc(lk.nome) : "") + " su Ricardo, tutti e anibis</button>";
+    $("griglia").innerHTML = !tot
+      ? '<div class="vuoto"><b>Vetrina vuota.</b>Oggi i negozi non hanno niente in stile.' + vai + "</div>"
+      : F.soloSalvati && !Object.keys(salvati).length
+      ? '<div class="vuoto"><b>Nessun pezzo salvato.</b>Tocca ☆ su una scheda per ritrovarla qui, anche dopo che il negozio l\'ha venduta.</div>'
+      : lk && F.look.size === 1
+      ? '<div class="vuoto"><b>In vetrina oggi non c\'è niente per «' + esc(lk.nome) + '».</b>I negozi letti in automatico non ne hanno; sui marketplace è più facile.' + vai + "</div>"
+      : '<div class="vuoto"><b>Niente con questi filtri.</b>Prova ad allargare prezzo, taglia o look.' + vai + "</div>";
+    return;
+  }
+  $("griglia").innerHTML = l.map(scheda).join("");
+}
+
+function scheda(c){
+  var neg = NEGOZI[c.fonte_id] || {};
+  var looks = (c.look || []).slice(0, 2).map(function(id){
+    var lk = LOOK[id] || {nome: id, colore: "#888"};
+    return '<span class="lk"><span class="dot" style="background:' + esc(lk.colore) + '"></span>' + esc(lk.nome) + "</span>";
+  }).join("");
+  var meta = [c.marca, c.taglia ? "taglia " + c.taglia : "", c.genere]
+    .filter(Boolean).map(function(x){ return '<span class="pz">' + esc(x) + "</span>"; }).join(' <span class="sep">·</span> ');
+  var p = c.punti || {};
+  var spieg = "look " + (p.look || 0) + " + epoca " + (p.epoca || 0) + " + marche " + (p.marche || 0) + " + colori " + (p.colori || 0) +
+              (p.penalita ? " − " + Math.abs(p.penalita) + " di penalità" : "");
+  var salvato = !!salvati[c.id], visto = visti.has(c.id);
+  var foto = c.immagine
+    ? '<img src="' + esc(c.immagine) + '" alt="' + esc(c.titolo) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">'
+    : "";
+  return '<article class="capo' + (visto ? " visto" : "") + '" data-id="' + esc(c.id) + '">' +
+    '<a class="foto" href="' + esc(c.url) + '" target="_blank" rel="noopener" data-apri="1" aria-label="Apri ' + esc(c.titolo) + ' su ' + esc(c.fonte) + '">' +
+      '<div class="vuota">' + esc(c.fonte) + "</div>" + foto +
+      (eNuovo(c) ? '<span class="badge nuovo">Nuovo</span>' : "") +
+      '<span class="badge liv ' + esc(c.livello) + '">' + esc(D.livelli[c.livello] || "") + "</span>" +
+      (c._sparito ? '<span class="badge sparito">Non più in vetrina</span>' : "") +
+    "</a>" +
+    '<div class="corpo">' +
+      '<div class="looks">' + looks + "</div>" +
+      "<h3>" + esc(c.titolo) + "</h3>" +
+      (meta ? '<div class="meta">' + meta + "</div>" : "") +
+      '<div class="prezzo"><b>' + esc(chf(c.prezzo)) + "</b>" + (c.prezzo_pieno ? "<s>" + esc(chf(c.prezzo_pieno)) + "</s>" : "") + "</div>" +
+      '<div class="meta">' + esc(c.fonte) + (neg.dove ? ' <span class="sep">·</span> ' + esc(neg.dove) : "") + "</div>" +
+      '<div class="punti" title="' + esc(spieg) + '"><span>' + (c.score || 0) + '/100</span><span class="barra"><i style="width:' + (c.score || 0) + '%"></i></span></div>' +
+      ((c.match || []).length ? '<div class="perche"><b>Perché:</b> ' + esc(c.match.join(" · ")) + "</div>" : "") +
+      '<div class="azioni">' +
+        '<a class="btn primario" href="' + esc(c.url) + '" target="_blank" rel="noopener" data-apri="1" title="Apri nel negozio">Apri ↗</a>' +
+        '<button type="button" class="btn icona" data-salva="1" aria-pressed="' + salvato + '" aria-label="' + (salvato ? "Togli dai salvati" : "Salva") + '" title="' + (salvato ? "Togli dai salvati" : "Salva") + '">' + (salvato ? "★" : "☆") + "</button>" +
+        '<button type="button" class="btn icona" data-visto="1" aria-pressed="' + visto + '" aria-label="' + (visto ? "Segna come da vedere" : "Segna come già visto") + '" title="' + (visto ? "Segna come da vedere" : "Segna come già visto") + '">✓</button>' +
+      "</div>" +
+    "</div>" +
+  "</article>";
+}
+
+function azioneCapo(e){
+  var card = e.target.closest(".capo"); if (!card) return;
+  var id = card.dataset.id;
+  var c = D.capi.filter(function(x){ return x.id === id; })[0] || salvati[id];
+  if (e.target.closest("[data-apri]")) {
+    visti.add(id); lsSet("visti", Array.from(visti));
+    setTimeout(function(){ card.classList.add("visto"); }, 400);
+    return;  // il link si apre da sé
+  }
+  if (e.target.closest("[data-salva]")) {
+    if (salvati[id]) { delete salvati[id]; toast("Tolto dai salvati"); }
+    else if (c) {
+      salvati[id] = {id: c.id, titolo: c.titolo, url: c.url, immagine: c.immagine, prezzo: c.prezzo, prezzo_pieno: c.prezzo_pieno,
+                     marca: c.marca, taglia: c.taglia, genere: c.genere, fonte: c.fonte, fonte_id: c.fonte_id, look: c.look,
+                     score: c.score, livello: c.livello, match: c.match, punti: c.punti, arrivato_il: c.arrivato_il, visto_il: c.visto_il};
+      toast("Salvato: lo ritrovi con «Solo salvati»");
+    }
+    lsSet("salvati", salvati); disegna(); return;
+  }
+  if (e.target.closest("[data-visto]")) {
+    if (visti.has(id)) visti.delete(id); else visti.add(id);
+    lsSet("visti", Array.from(visti)); disegna();
+  }
+}
+
+/* ------------------------------ ricerche pronte ---------------------------- */
+function linkMarket(m, q){
+  var copia = !m.cerca;
+  var href = m.cerca ? m.cerca.replace("{q}", encodeURIComponent(q)) : m.apri;
+  return '<a class="btn" href="' + esc(href) + '" target="_blank" rel="noopener"' +
+         (copia ? ' data-copia="' + esc(q) + '" data-nome="' + esc(m.nome) + '" title="Copia «' + esc(q) + '» e apri ' + esc(m.nome) + '"' : ' title="Cerca «' + esc(q) + '» su ' + esc(m.nome) + '"') + ">" +
+         esc(m.nome) + (copia ? ' <span class="ico" aria-hidden="true">⧉</span>' : "") + "</a>";
+}
+function marketPer(lookId){ return D.marketplace.filter(function(m){ return !m.look || m.look.indexOf(lookId) >= 0; }); }
+
+function costruisciRicerche(){
+  var h = "";
+  D.look.forEach(function(l){
+    if (!(l.ricerche || []).length) return;
+    var mk = marketPer(l.id);
+    h += '<div class="gruppo" id="g-' + esc(l.id) + '" style="--c:' + esc(l.colore) + '"><h3>' + esc(l.nome) + "</h3><p>" + esc(l.descrizione || "") + "</p>" +
+      l.ricerche.map(function(q){
+        return '<div class="query"><span class="q">' + esc(q) + '</span><div class="mk">' + mk.map(function(m){ return linkMarket(m, q); }).join("") + "</div></div>";
+      }).join("") + "</div>";
+  });
+  $("gruppi").innerHTML = h;
+  var libera = function(){
+    var q = $("q-libera").value.trim();
+    $("mk-libera").innerHTML = q ? D.marketplace.filter(function(m){ return !m.look; }).map(function(m){ return linkMarket(m, q); }).join("") : "";
+  };
+  $("q-libera").addEventListener("input", libera);
+  $("sec-cerca").addEventListener("click", function(e){
+    var a = e.target.closest("[data-copia]"); if (!a) return;
+    var q = a.dataset.copia, nome = a.dataset.nome;
+    try {
+      navigator.clipboard.writeText(q).then(function(){ toast("«" + q + "» copiato: incollalo nella ricerca di " + nome); },
+                                            function(){ toast("Cerca «" + q + "» su " + nome); });
+    } catch (err) { toast("Cerca «" + q + "» su " + nome); }
+  });
+}
+
+/* --------------------------------- controllo ------------------------------- */
+function costruisciControllo(){
+  var righe = D.fonti.map(function(f){
+    var n = NEGOZI[f.id] || {};
+    return "<tr><td><a href=\"" + esc(f.url) + "\" target=\"_blank\" rel=\"noopener\">" + esc(f.nome) + "</a><div class=\"nota\">" + esc(n.dove || "") + " · " + esc(f.tipo) + "</div></td>" +
+      '<td><span class="stato' + (f.ok ? "" : " ko") + '"><i></i>' + (f.ok ? "ok" : "non letto") + "</span>" + (f.ok ? "" : '<div class="nota">' + esc(f.stato) + "</div>") + "</td>" +
+      "<td>" + esc(dataOra(f.ultimo_ok)) + "</td>" +
+      '<td class="n">' + (f.letti || 0) + '</td><td class="n">' + (f.disponibili || 0) + '</td><td class="n">' + (f.tenuti || 0) + "</td>" +
+      '<td class="n">' + (f.richieste || 0) + " in " + (f.durata_s || 0) + "s</td></tr>";
+  }).join("");
+  $("t-negozi").innerHTML = "<tr><th>Negozio</th><th>Ultimo giro</th><th>Ultima lettura riuscita</th><th>Letti</th><th>Disponibili</th><th>In vetrina</th><th>Richieste</th></tr>" +
+    (righe || '<tr><td colspan="7">Nessun giro ancora registrato.</td></tr>');
+  $("nota-negozi").textContent = "Ultimo giro: " + dataOra(D.aggiornato_il) + ". Se un negozio non risponde, i suoi pezzi restano quelli dell'ultima lettura riuscita.";
+
+  var spieg = {ricardo: "Blocco anti-bot Cloudflare (captcha) sulle pagine di ricerca", tutti: "Blocco anti-bot Cloudflare (403) su tutto il sito",
+               anibis: "Blocco anti-bot Cloudflare (403) su tutto il sito", marko: "Blocco anti-bot Cloudflare (captcha) su tutto il sito",
+               ebay: "Non letto: eBay offre un'API ufficiale, da collegare con una chiave sviluppatore", galaxus: "Negozio di articoli nuovi: utile solo per i costumi"};
+  $("t-market").innerHTML = "<tr><th>Sito</th><th>Come lo usa il radar</th><th>Perché</th></tr>" + D.marketplace.map(function(m){
+    return "<tr><td>" + esc(m.nome) + "</td><td>" + (m.cerca ? "ricerca pronta, va dritta ai risultati" : "copia le parole e apre il sito") + "</td><td>" + esc(spieg[m.id] || "") + "</td></tr>";
+  }).join("");
+
+  var t = D.tetti, s = D.soglie;
+  $("formula").innerHTML =
+    "<div><b>Look · fino a " + t.look + "</b>quanto somiglia a uno dei look: pellicce, tuta da sci, Moon Boot, piumino, maglione, cenone, accessori</div>" +
+    "<div><b>Epoca · fino a " + t.epoca + "</b>anni '80, vintage, retro; anche dalla descrizione del negozio</div>" +
+    "<div><b>Marche · fino a " + t.marche + "</b>Moncler, Colmar, Ellesse, Fila, Bogner, Jet Set, Vuarnet, Fiorucci…</div>" +
+    "<div><b>Colori · fino a " + t.colori + "</b>fluo, fucsia, turchese, metallizzato, leopardo</div>";
+  $("soglie").textContent = "Cortina doc da " + s.doc + " punti, Ci sta da " + s.ci_sta + ", Da valutare da " + s.min_score +
+    ". Sotto " + s.min_score + " il pezzo non entra; senza un look riconosciuto nemmeno. Costumi da bagno, sandali e capi estivi perdono punti. Tutto si regola in config/look.yaml.";
+
+  var g = (D.giorni || []).slice(-14).reverse();
+  $("t-giorni").innerHTML = "<tr><th>Giorno</th><th>Nuovi</th><th>Usciti</th><th>In vetrina</th></tr>" + (g.map(function(x){
+    return "<tr><td>" + esc(new Date(x.giorno + "T12:00:00Z").toLocaleDateString("it-CH", {weekday: "short", day: "2-digit", month: "2-digit"})) + '</td><td class="n">' + x.nuovi + '</td><td class="n">' + x.venduti + '</td><td class="n">' + x.in_vetrina + "</td></tr>";
+  }).join("") || '<tr><td colspan="4">Ancora nessun giorno registrato.</td></tr>');
+}
+
+function mostraTab(nome){
+  ["vetrina", "cerca", "controllo"].forEach(function(n){
+    $("tab-" + n).setAttribute("aria-selected", String(n === nome));
+    $("sec-" + n).hidden = n !== nome;
+  });
+  history.replaceState(null, "", nome === "vetrina" ? location.pathname + location.search : "#" + nome);
+}
+
+carica();
+</script>
+</body>
+</html>

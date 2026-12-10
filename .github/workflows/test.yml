@@ -1,0 +1,24 @@
+name: Test
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  # I commit della vetrina fatti dal giro usano GITHUB_TOKEN e GitHub non avvia
+  # workflow per quei push: così i test si possono lanciare anche a mano.
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt pytest
+      - name: Coerenza della configurazione
+        run: python -m cinepanettone validate
+      - name: Test (senza rete)
+        run: python -m pytest

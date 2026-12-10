@@ -1,0 +1,46 @@
+{
+  "products": [
+    {
+      "id": 2001,
+      "title": "MONCLER Grenoble Ski Jacket Down Pink",
+      "handle": "moncler-grenoble-ski-jacket-down-pink-fr38",
+      "body_html": "<p>Moncler Grenoble, Daunen.</p>",
+      "vendor": "REAWAKE",
+      "product_type": "Jacket",
+      "published_at": "2026-12-09T08:00:00+01:00",
+      "tags": ["Women", "Payout:CHF500", "X7210", "FR38"],
+      "options": [{"name": "Grösse", "position": 1}],
+      "variants": [
+        {"id": 11, "available": true, "price": "899.00", "compare_at_price": null, "option1": "FR38"},
+        {"id": 12, "available": false, "price": "899.00", "compare_at_price": null, "option1": "FR40"}
+      ],
+      "images": [{"src": "//cdn.shopify.com/s/files/1/0000/0002/files/moncler.jpg?v=2&width=2000"}]
+    },
+    {
+      "id": 2002,
+      "title": "CHANEL Sequin Top Black",
+      "handle": "chanel-sequin-top-black",
+      "body_html": "Lagerfeld, arrivato nel 1983, ha rinnovato la maison.",
+      "vendor": "REAWAKE",
+      "product_type": "Top",
+      "published_at": "2026-10-01T08:00:00+01:00",
+      "tags": ["Women", "festive"],
+      "options": [{"name": "Grösse", "position": 1}],
+      "variants": [{"id": 21, "available": true, "price": "1095.00", "option1": "FR38"}],
+      "images": []
+    },
+    {
+      "id": 2003,
+      "title": "MONCLER Fellberg Daunen Skijacke Black",
+      "handle": "moncler-fellberg-daunen-skijacke-black",
+      "body_html": "",
+      "vendor": "REAWAKE",
+      "product_type": "Jacket",
+      "published_at": "2026-12-02T08:00:00+01:00",
+      "tags": ["Men"],
+      "options": [{"name": "Grösse", "position": 1}],
+      "variants": [{"id": 31, "available": true, "price": "990.00", "option1": "3"}],
+      "images": []
+    }
+  ]
+}

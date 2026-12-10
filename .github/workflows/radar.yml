@@ -1,0 +1,160 @@
+name: Radar Cinepanettone - giro dei negozi
+
+on:
+  # Una modifica ai look o ai negozi si vede subito, senza aspettare il giro.
+  push:
+    branches: ["**"]
+    paths:
+      - "config/**"
+      - "cinepanettone/**"
+      - "requirements.txt"
+      - ".github/workflows/radar.yml"
+  # Due giri al giorno bastano: i negozi caricano pezzi nuovi qualche volta al
+  # giorno, non ogni minuto. I minuti sono sfalsati di proposito: allo scoccare
+  # dell'ora gli schedule di GitHub partono in ritardo. Possono comunque slittare
+  # anche di qualche ora: per una vetrina di vestiti non è un problema.
+  schedule:
+    # 05:17 UTC = 06:17 in Svizzera d'inverno, 07:17 d'estate.
+    - cron: "17 5 * * *"
+    # 16:43 UTC = 17:43 d'inverno, 18:43 d'estate: i pezzi caricati in giornata.
+    - cron: "43 16 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write      # per committare la vetrina aggiornata
+  pages: write         # per pubblicare la pagina
+  id-token: write
+
+# Un giro alla volta: due giri in parallelo si pesterebbero i piedi sul push.
+concurrency:
+  group: radar-cinepanettone
+  cancel-in-progress: false
+
+jobs:
+  aggiorna:
+    name: Leggi i negozi e aggiorna la vetrina
+    runs-on: ubuntu-latest
+    outputs:
+      pagina: ${{ steps.esito.outputs.pronta }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Installa le dipendenze
+        run: pip install -r requirements.txt
+
+      - name: Controlla la configurazione
+        run: python -m cinepanettone validate
+
+      - name: Giro dei negozi
+        run: python -m cinepanettone update -v
+
+      - name: Riepilogo del giro
+        if: always()
+        run: |
+          {
+            echo "## Radar Cinepanettone"
+            echo ""
+            python -m cinepanettone stats 2>/dev/null | sed 's/^/    /' || echo "nessuna statistica disponibile"
+            echo ""
+            echo "### Negozi non letti"
+            python - <<'PY'
+          import json, pathlib
+          p = pathlib.Path("docs/data/capi.json")
+          if p.exists():
+              d = json.loads(p.read_text(encoding="utf-8"))
+              ko = [f for f in d.get("fonti", []) if not f.get("ok")]
+              if ko:
+                  for f in ko:
+                      print(f"- **{f['nome']}** - {f['stato']} - `{f['url']}`")
+              else:
+                  print("Nessuno: tutti i negozi hanno risposto.")
+          PY
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Committa la vetrina aggiornata
+        # data/ e docs/ si rigenerano per intero a ogni giro: se nel frattempo il
+        # branch è avanzato, la versione appena prodotta è quella buona. Per
+        # questo si riallinea la storia con un reset (un rebase finirebbe in
+        # conflitto su file rigenerati) e si ricommitta sopra. Se dopo i
+        # tentativi il push non passa, lo step fallisce: meglio un errore visibile
+        # di un giro che non pubblica e tace.
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          pubblicato=0
+          for tentativo in 1 2 3 4; do
+            git fetch --quiet origin "${GITHUB_REF_NAME}"
+            git reset --quiet --mixed "origin/${GITHUB_REF_NAME}"
+            git add data docs
+
+            if git diff --cached --quiet; then
+              echo "Nessuna novità da committare."
+              pubblicato=1
+              break
+            fi
+
+            git commit --quiet -m "Radar Cinepanettone: vetrina del $(date -u +'%d/%m/%Y %H:%M') UTC"
+            if git push --quiet origin "HEAD:${GITHUB_REF_NAME}"; then
+              echo "Vetrina pubblicata."
+              pubblicato=1
+              break
+            fi
+
+            echo "push fallito, nuovo tentativo fra $((2 ** tentativo))s"
+            sleep $((2 ** tentativo))
+          done
+
+          if [ "$pubblicato" != "1" ]; then
+            echo "::error::La vetrina aggiornata non è stata pubblicata sul branch ${GITHUB_REF_NAME}."
+            exit 1
+          fi
+
+      # --- GitHub Pages (solo dal branch principale) ---------------------------
+      - name: Prepara Pages
+        if: github.ref_name == github.event.repository.default_branch
+        id: prepara
+        continue-on-error: true
+        uses: actions/configure-pages@v5
+        with:
+          # Prova ad attivare Pages da sé; se il token non basta, vedi la nota sotto.
+          enablement: true
+
+      - name: Carica la pagina
+        if: steps.prepara.outcome == 'success'
+        id: carica
+        continue-on-error: true
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - name: Pagina pronta da pubblicare
+        if: steps.carica.outcome == 'success'
+        id: esito
+        run: echo "pronta=true" >> "$GITHUB_OUTPUT"
+
+      - name: Nota su Pages
+        if: github.ref_name == github.event.repository.default_branch && steps.carica.outcome != 'success'
+        run: |
+          echo "::notice::La pagina non è stata pubblicata su GitHub Pages: attivala una volta in Settings > Pages scegliendo 'GitHub Actions' come sorgente. La vetrina è comunque aggiornata nel repository."
+
+  # Job separato: solo questo entra nell'ambiente github-pages, che accetta
+  # soltanto il branch principale. Così un giro su un altro branch aggiorna i
+  # dati senza fallire sulle regole dell'ambiente.
+  pubblica:
+    name: Pubblica su GitHub Pages
+    needs: aggiorna
+    if: needs.aggiorna.outputs.pagina == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Pubblica
+        id: deploy
+        uses: actions/deploy-pages@v4
